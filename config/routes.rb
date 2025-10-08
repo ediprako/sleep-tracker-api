@@ -7,4 +7,13 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+
+  namespace :api do
+    namespace :v1 do
+      namespace :sleep_records do
+        post :clock_in
+        patch :clock_out
+      end
+    end
+  end
 end
