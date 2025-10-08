@@ -1,8 +1,19 @@
 FactoryBot.define do
   factory :sleep_record do
-    user { nil }
-    sleep_at { "2025-10-08 14:10:09" }
-    wake_at { "2025-10-08 14:10:09" }
-    duration_seconds { 1 }
+    association :user
+    sleep_at { 8.hours.ago }
+    wake_at { Time.current }
+    duration_seconds { 8.hours.to_i }
+
+    trait :active do
+      wake_at { nil }
+      duration_seconds { nil }
+    end
+
+    trait :completed do
+      sleep_at { 8.hours.ago }
+      wake_at { Time.current }
+      duration_seconds { 8.hours.to_i }
+    end
   end
 end

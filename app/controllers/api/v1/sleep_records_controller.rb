@@ -3,7 +3,7 @@ class Api::V1::SleepRecordsController < ApplicationController
   def clock_in
     active_sleep = current_user.sleep_records.find_by(wake_at: nil)
     if active_sleep
-      render json: { error: "active sleep session exists" }, status: :unprocessable_entity
+      render json: { error: "active sleep exists" }, status: :unprocessable_entity
       return
     end
 
@@ -24,7 +24,7 @@ class Api::V1::SleepRecordsController < ApplicationController
   def clock_out
     active_sleep = current_user.sleep_records.find_by(wake_at: nil)
     if active_sleep.nil?
-      render json: { error: "no active sleep session found" }, status: :not_found
+      render json: { error: "no active sleep found" }, status: :not_found
       return
     end
 
