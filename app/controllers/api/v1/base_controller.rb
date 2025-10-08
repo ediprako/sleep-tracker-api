@@ -1,4 +1,6 @@
 class Api::V1::BaseController < ApplicationController
+  include Pagy::Backend
+
   private
 
   def current_user

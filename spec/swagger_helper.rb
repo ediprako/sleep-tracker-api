@@ -151,6 +151,68 @@ RSpec.configure do |config|
               }
             }
           },
+          FriendsSleepRecordsResponse: {
+            type: 'object',
+            properties: {
+              status: {
+                type: 'string',
+                example: 'success'
+              },
+              data: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    user: {
+                      type: 'object',
+                      properties: {
+                        id: {
+                          type: 'string',
+                          format: 'uuid',
+                          example: '0192d6a6-b2c6-7ca1-8653-8d246e6eab45'
+                        },
+                        name: {
+                          type: 'string',
+                          example: 'Bob'
+                        }
+                      }
+                    },
+                    sleep_at: {
+                      type: 'string',
+                      format: 'date-time',
+                      example: '2025-09-29T22:30:00Z'
+                    },
+                    wake_at: {
+                      type: 'string',
+                      format: 'date-time',
+                      example: '2025-09-30T06:45:00Z'
+                    },
+                    duration_seconds: {
+                      type: 'integer',
+                      example: 29700
+                    }
+                  }
+                }
+              },
+              pagination: {
+                type: 'object',
+                properties: {
+                  prev_cursor: {
+                    type: 'string',
+                    format: 'uuid',
+                    nullable: true,
+                    example: '0192d6a6-b2c6-7ca1-8653-8d246e6eaa99'
+                  },
+                  next_cursor: {
+                    type: 'string',
+                    format: 'uuid',
+                    nullable: true,
+                    example: '0192d6a6-b2c6-7ca1-8653-8d246e6eaa12'
+                  }
+                }
+              }
+            }
+          },
           NoActivSleepErrorResponse: {
             type: 'object',
             properties: {

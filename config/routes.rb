@@ -21,6 +21,10 @@ Rails.application.routes.draw do
         post :follow
         delete 'unfollow/:followed_id', action: :unfollow
       end
+
+      namespace :friends do
+        get :sleep_records
+      end
     end
   end
 end
