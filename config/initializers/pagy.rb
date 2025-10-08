@@ -37,7 +37,7 @@ Pagy::DEFAULT[:size]  = 9         # nav bar links
 
 # Headers extra: http response headers (and other helpers) useful for API pagination
 # https://ddnexus.github.io/pagy/docs/extras/headers
-require 'pagy/extras/headers'
+require "pagy/extras/headers"
 
 # Keyset extra: Paginate with the fastest and most efficient pagination algorithm
 # https://ddnexus.github.io/pagy/docs/extras/keyset
@@ -49,7 +49,7 @@ require 'pagy/extras/headers'
 
 # Metadata extra: Provides the pagination metadata to Javascript frameworks like Vue.js, react.js, etc.
 # https://ddnexus.github.io/pagy/docs/extras/metadata
-require 'pagy/extras/metadata'
+require "pagy/extras/metadata"
 
 # Searchkick extra: Paginate `Searchkick::Results` objects
 # https://ddnexus.github.io/pagy/docs/extras/searchkick
@@ -97,7 +97,7 @@ require 'pagy/extras/metadata'
 
 # Overflow extra: Allow for easy handling of overflowing pages
 # https://ddnexus.github.io/pagy/docs/extras/overflow
-require 'pagy/extras/overflow'
+require "pagy/extras/overflow"
 Pagy::DEFAULT[:overflow] = :last_page
 
 # Trim extra: Remove the page=1 param from links

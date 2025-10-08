@@ -1,0 +1,417 @@
+---
+openapi: 3.0.1
+info:
+  title: Sleep Tracker API
+  version: v1
+  description: API for tracking sleep sessions with clock in/out functionality
+  contact:
+    name: Sleep Tracker API
+    email: ediprakoso@gmail.com
+paths:
+  "/api/v1/follows/follow":
+    post:
+      summary: Follow a user
+      tags:
+      - Follows
+      description: Follow another user to see their sleep records
+      parameters:
+      - name: X-User-ID
+        in: header
+        format: uuid
+        required: true
+        description: UUID of the user who wants to follow someone
+        schema:
+          type: string
+      - name: followed_id
+        in: query
+        format: uuid
+        required: true
+        description: UUID of the user to follow
+        schema:
+          type: string
+      responses:
+        '201':
+          description: Successfully followed user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FollowSuccessResponse"
+        '409':
+          description: Already following this user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AlreadyFollowErrorResponse"
+        '400':
+          description: Missing followed user ID
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FollowedUserRequiredErrorResponse"
+        '404':
+          description: User to follow not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/UserNotFoundErrorResponse"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/UnauthorizedErrorResponse"
+  "/api/v1/follows/unfollow/{followed_id}":
+    delete:
+      summary: Unfollow a user
+      tags:
+      - Follows
+      description: Unfollow a user to stop seeing their sleep records
+      parameters:
+      - name: X-User-ID
+        in: header
+        format: uuid
+        required: true
+        description: UUID of the user who wants to unfollow someone
+        schema:
+          type: string
+      - name: followed_id
+        in: path
+        format: uuid
+        required: true
+        description: UUID of the user to unfollow
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Successfully unfollowed user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/UnfollowSuccessResponse"
+        '400':
+          description: Cannot unfollow yourself
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CantFollowYourselfErrorResponse"
+        '404':
+          description: User to unfollow not found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/UserNotFoundErrorResponse"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/UnauthorizedErrorResponse"
+  "/api/v1/friends/sleep_records":
+    get:
+      summary: Get sleep records of followed users
+      tags:
+      - Friends
+      description: Retrieve sleep records of users that the current user follows,
+        with filtering and sorting options
+      parameters:
+      - name: X-User-ID
+        in: header
+        format: uuid
+        required: true
+        description: UUID of the current user
+        schema:
+          type: string
+      - name: date
+        in: query
+        required: false
+        description: "Predefined date filter:\n * `Current Week` \n * `Last Week`
+          \n * `Last Month` \n "
+        enum:
+        - Current Week
+        - Last Week
+        - Last Month
+        schema:
+          type: string
+      - name: date_start
+        in: query
+        format: date
+        required: false
+        description: Start date for custom date range (YYYY-MM-DD)
+        schema:
+          type: string
+      - name: date_end
+        in: query
+        format: date
+        required: false
+        description: End date for custom date range (YYYY-MM-DD)
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        description: Number of records to return (default 10, max 100)
+        default: 10
+        schema:
+          type: integer
+      - name: page
+        in: query
+        required: false
+        description: Page number for pagination (default 1)
+        default: 1
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Successfully retrieved friends sleep records
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FriendsSleepRecordsResponse"
+  "/api/v1/sleep_records/clock_in":
+    post:
+      summary: Clock In - Start a new sleep session
+      tags:
+      - Sleep Records
+      description: Starts a new sleep session for a user. Only one active session
+        allowed per user.
+      parameters:
+      - name: X-User-ID
+        in: header
+        format: uuid
+        required: true
+        description: UUID of the user starting the sleep session
+        schema:
+          type: string
+      responses:
+        '201':
+          description: Sleep session started successfully
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ClockInSuccessResponse"
+        '422':
+          description: Active sleep already exists
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SleepExistsErrorResponse"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/UnauthorizedErrorResponse"
+  "/api/v1/sleep_records/clock_out":
+    patch:
+      summary: Clock Out - End the active sleep session
+      tags:
+      - Sleep Records
+      description: Ends the currently active sleep session for a user and calculates
+        the duration.
+      parameters:
+      - name: X-User-ID
+        in: header
+        format: uuid
+        required: true
+        description: UUID of the user ending the sleep session
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Sleep session ended successfully
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ClockOutSuccessResponse"
+        '404':
+          description: No active sleep session found
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/NoActivSleepErrorResponse"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/UnauthorizedErrorResponse"
+servers:
+- url: http://localhost:3000
+  description: Development server
+- url: https://{defaultHost}
+  variables:
+    defaultHost:
+      default: api.sleeptracker.com
+  description: Production server
+components:
+  securitySchemes:
+    UserID:
+      type: apiKey
+      in: header
+      name: X-User-ID
+      description: User UUID for authentication
+  schemas:
+    ClockInSuccessResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+              example: 74ffcd5e-13ef-4d9e-8e09-64b1f8e2d01f
+            sleep_at:
+              type: string
+              format: date-time
+              example: '2025-10-06T22:15:00Z'
+    ClockOutSuccessResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+              example: '0192d6a6-b2c6-7ca1-8653-8d246e6eaa99'
+            user_id:
+              type: string
+              format: uuid
+              example: '0192d6a6-b2c6-7ca1-8653-8d246e6eaa12'
+            sleep_at:
+              type: string
+              format: date-time
+              example: '2025-10-06T22:00:00Z'
+            wake_at:
+              type: string
+              format: date-time
+              example: '2025-10-07T06:00:00Z'
+            duration_seconds:
+              type: integer
+              example: 28800
+    FollowSuccessResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          type: object
+          properties:
+            follower_id:
+              type: string
+              format: uuid
+              example: '0192d6a6-b2c6-7ca1-8653-8d246e6eaa99'
+            followed_id:
+              type: string
+              format: uuid
+              example: '0192d6a6-b2c6-7ca1-8653-8d246e6eaa12'
+            followed_user_name:
+              type: string
+              example: John Doe
+    UnfollowSuccessResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+    FriendsSleepRecordsResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              user:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    example: '0192d6a6-b2c6-7ca1-8653-8d246e6eab45'
+                  name:
+                    type: string
+                    example: Bob
+              sleep_at:
+                type: string
+                format: date-time
+                example: '2025-09-29T22:30:00Z'
+              wake_at:
+                type: string
+                format: date-time
+                example: '2025-09-30T06:45:00Z'
+              duration_seconds:
+                type: integer
+                example: 29700
+        pagination:
+          type: object
+          properties:
+            prev_cursor:
+              type: string
+              format: uuid
+              nullable: true
+              example: '0192d6a6-b2c6-7ca1-8653-8d246e6eaa99'
+            next_cursor:
+              type: string
+              format: uuid
+              nullable: true
+              example: '0192d6a6-b2c6-7ca1-8653-8d246e6eaa12'
+    NoActivSleepErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: no active sleep found
+    UnauthorizedErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: unauthorized
+    SleepExistsErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: active sleep exists
+    FollowedUserRequiredErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: followed user ID is required
+    UserNotFoundErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: user not found
+    AlreadyFollowErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: already following this user
+    CantFollowYourselfErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: cannot follow/unfollow yourself
+    NotFollowingErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: not following this user

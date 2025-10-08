@@ -19,7 +19,7 @@ Rails.application.routes.draw do
 
       namespace :follows do
         post :follow
-        delete 'unfollow/:followed_id', action: :unfollow
+        delete "unfollow/:followed_id", action: :unfollow
       end
 
       namespace :friends do

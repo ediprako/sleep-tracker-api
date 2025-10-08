@@ -1,6 +1,6 @@
 class Api::V1::FollowsController < Api::V1::BaseController
   before_action :authenticate_user!
-  before_action :find_user_followed, only: [:follow, :unfollow]
+  before_action :find_user_followed, only: [ :follow, :unfollow ]
 
   def follow
     return render_self_follow_error if current_user == @user_to_follow
@@ -11,7 +11,7 @@ class Api::V1::FollowsController < Api::V1::BaseController
     end
 
     current_user.follow(@user_to_follow)
-    
+
     render json: {
       status: "success",
       data: {
@@ -27,7 +27,7 @@ class Api::V1::FollowsController < Api::V1::BaseController
     unless current_user.following?(@user_to_follow)
       render json: { error: "not following this user" }, status: :not_found
       return
-    end 
+    end
 
     current_user.unfollow(@user_to_follow)
     render json: { status: "success" }, status: :ok
@@ -37,7 +37,7 @@ class Api::V1::FollowsController < Api::V1::BaseController
 
   def find_user_followed
     followed_id = params[:followed_id]
-    
+
     unless followed_id.present?
       render json: { error: "followed user ID is required" }, status: :bad_request
       return
