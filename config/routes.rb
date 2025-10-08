@@ -16,6 +16,11 @@ Rails.application.routes.draw do
         post :clock_in
         patch :clock_out
       end
+
+      namespace :follows do
+        post :follow
+        delete 'unfollow/:followed_id', action: :unfollow
+      end
     end
   end
 end

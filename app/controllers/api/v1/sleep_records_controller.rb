@@ -1,4 +1,4 @@
-class Api::V1::SleepRecordsController < ApplicationController
+class Api::V1::SleepRecordsController < Api::V1::BaseController
   before_action :authenticate_user!
   def clock_in
     active_sleep = current_user.sleep_records.find_by(wake_at: nil)
@@ -44,20 +44,5 @@ class Api::V1::SleepRecordsController < ApplicationController
     else
       render json: { error: active_sleep.errors.full_messages }, status: :unprocessable_entity
     end
-  end
-
-  private
-
-  def current_user
-    @current_user ||= User.find_by(id: request.headers["X-User-ID"])
-  end
-
-  def authenticate_user!
-    unless request.headers["X-User-ID"].present?
-      render json: { error: "X-User-ID header required" }, status: :unauthorized
-      return false
-    end
-
-    render json: { error: "unauthorized" }, status: :unauthorized unless current_user
   end
 end

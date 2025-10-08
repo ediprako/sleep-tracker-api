@@ -114,6 +114,43 @@ RSpec.configure do |config|
               }
             }
           },
+          FollowSuccessResponse: {
+            type: 'object',
+            properties: {
+              status: {
+                type: 'string',
+                example: 'success'
+              },
+              data: {
+                type: 'object',
+                properties: {
+                  follower_id: {
+                    type: 'string',
+                    format: 'uuid',
+                    example: '0192d6a6-b2c6-7ca1-8653-8d246e6eaa99'
+                  },
+                  followed_id: {
+                    type: 'string',
+                    format: 'uuid',
+                    example: '0192d6a6-b2c6-7ca1-8653-8d246e6eaa12'
+                  },
+                  followed_user_name: {
+                    type: 'string',
+                    example: 'John Doe'
+                  }
+                }
+              }
+            }
+          },
+          UnfollowSuccessResponse: {
+            type: 'object',
+            properties: {
+              status: {
+                type: 'string',
+                example: 'success'
+              }
+            }
+          },
           NoActivSleepErrorResponse: {
             type: 'object',
             properties: {
@@ -138,6 +175,51 @@ RSpec.configure do |config|
               error: {
                 type: 'string',
                 example: 'active sleep exists'
+              }
+            }
+          },
+          FollowedUserRequiredErrorResponse: {
+            type: 'object',
+            properties: {
+              error: {
+                type: 'string',
+                example: 'followed user ID is required'
+              }
+            }
+          },
+          UserNotFoundErrorResponse: {
+            type: 'object',
+            properties: {
+              error: {
+                type: 'string',
+                example: 'user not found'
+              }
+            }
+          },
+          AlreadyFollowErrorResponse: {
+            type: 'object',
+            properties: {
+              error: {
+                type: 'string',
+                example: 'already following this user'
+              }
+            }
+          },
+          CantFollowYourselfErrorResponse: {
+            type: 'object',
+            properties: {
+              error: {
+                type: 'string',
+                example: 'cannot follow/unfollow yourself'
+              }
+            }
+          },
+          NotFollowingErrorResponse: {
+            type: 'object',
+            properties: {
+              error: {
+                type: 'string',
+                example: 'not following this user'
               }
             }
           }
