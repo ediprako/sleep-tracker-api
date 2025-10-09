@@ -235,6 +235,33 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorizedErrorResponse"
+  "/api/v1/sleep_records":
+    get:
+      summary: Get List of Sleep Records
+      tags:
+      - Sleep Records
+      description: Retrieve a paginated list of sleep records for the current user
+      parameters:
+      - name: X-User-ID
+        in: header
+        format: uuid
+        required: true
+        description: UUID of the user retrieving sleep records
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Sleep records retrieved successfully
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SleepRecordsSuccessResponse"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/UnauthorizedErrorResponse"
 servers:
 - url: http://localhost:3000
   description: Development server
@@ -367,6 +394,44 @@ components:
               format: uuid
               nullable: true
               example: '0192d6a6-b2c6-7ca1-8653-8d246e6eaa12'
+    SleepRecordsSuccessResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+                example: 74ffcd5e-13ef-4d9e-8e09-64b1f8e2d01f
+              sleep_at:
+                type: string
+                format: date-time
+                example: '2025-10-06T22:15:00Z'
+              wake_at:
+                type: string
+                format: date-time
+                example: '2025-10-07T06:30:00Z'
+              duration_seconds:
+                type: integer
+                example: 29700
+        pagination:
+          type: object
+          properties:
+            page:
+              type: integer
+              example: 1
+            limit:
+              type: integer
+              example: 20
+            has_more:
+              type: boolean
+              example: true
     NoActivSleepErrorResponse:
       type: object
       properties:

@@ -213,6 +213,59 @@ RSpec.configure do |config|
               }
             }
           },
+          SleepRecordsSuccessResponse: {
+            type: 'object',
+            properties: {
+              status: {
+                type: 'string',
+                example: 'success'
+              },
+              data: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    id: {
+                      type: 'string',
+                      format: 'uuid',
+                      example: '74ffcd5e-13ef-4d9e-8e09-64b1f8e2d01f'
+                    },
+                    sleep_at: {
+                      type: 'string',
+                      format: 'date-time',
+                      example: '2025-10-06T22:15:00Z'
+                    },
+                    wake_at: {
+                      type: 'string',
+                      format: 'date-time',
+                      example: '2025-10-07T06:30:00Z'
+                    },
+                    duration_seconds: {
+                      type: 'integer',
+                      example: 29700
+                    }
+                  }
+                }
+              },
+              pagination: {
+                type: 'object',
+                properties: {
+                  page: {
+                    type: 'integer',
+                    example: 1
+                  },
+                  limit: {
+                    type: 'integer',
+                    example: 20
+                  },
+                  has_more: {
+                    type: 'boolean',
+                    example: true
+                  }
+                }
+              }
+            }
+          },
           NoActivSleepErrorResponse: {
             type: 'object',
             properties: {

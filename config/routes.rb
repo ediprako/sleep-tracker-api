@@ -12,9 +12,11 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      namespace :sleep_records do
-        post :clock_in
-        patch :clock_out
+      resources :sleep_records, only: [:index] do
+        collection do
+          post :clock_in
+          patch :clock_out
+        end
       end
 
       namespace :follows do

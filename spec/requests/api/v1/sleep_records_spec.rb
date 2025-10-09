@@ -106,4 +106,38 @@ RSpec.describe 'Sleep Records API', type: :request do
       end
     end
   end
+  path '/api/v1/sleep_records' do
+    get 'Get List of Sleep Records' do
+      tags 'Sleep Records'
+      description 'Retrieve a paginated list of sleep records for the current user'
+      consumes 'application/json'
+      produces 'application/json'
+
+      parameter name: :'X-User-ID', in: :header, type: :string, format: :uuid, required: true,
+                description: 'UUID of the user retrieving sleep records'
+
+      response '200', 'Sleep records retrieved successfully' do
+        schema '$ref' => '#/components/schemas/SleepRecordsSuccessResponse'
+
+        let(:'X-User-ID') { create(:user).id }
+
+        run_test! do |response|
+          data = JSON.parse(response.body)
+          expect(data['status']).to eq('success')
+          expect(data['data']).to be_an(Array)
+        end
+      end
+
+      response '401', 'Unauthorized' do
+        schema '$ref' => '#/components/schemas/UnauthorizedErrorResponse'
+
+        let(:'X-User-ID') { nil }
+
+        run_test! do |response|
+          data = JSON.parse(response.body)
+          expect(data['error']).to eq('X-User-ID header required')
+        end
+      end
+    end
+  end
 end
