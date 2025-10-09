@@ -26,7 +26,7 @@ RSpec.describe User, type: :model do
     it 'has many sleep records' do
       sleep_record1 = create(:sleep_record, user: user)
       sleep_record2 = create(:sleep_record, user: user)
-      
+
       expect(user.sleep_records).to include(sleep_record1, sleep_record2)
       expect(user.sleep_records.count).to eq(2)
     end
@@ -34,7 +34,7 @@ RSpec.describe User, type: :model do
     it 'destroys associated sleep records when user is deleted' do
       sleep_record = create(:sleep_record, user: user)
       sleep_record_id = sleep_record.id
-      
+
       user.destroy
       expect(SleepRecord.find_by(id: sleep_record_id)).to be_nil
     end
@@ -42,14 +42,14 @@ RSpec.describe User, type: :model do
     it 'has many active follows (as follower)' do
       followed_user = create(:user)
       follow = create(:follow, follower: user, followed: followed_user)
-      
+
       expect(user.active_follows).to include(follow)
     end
 
     it 'has many passive follows (as followed)' do
       follower_user = create(:user)
       follow = create(:follow, follower: follower_user, followed: user)
-      
+
       expect(user.passive_follows).to include(follow)
     end
 
@@ -58,7 +58,7 @@ RSpec.describe User, type: :model do
       followed_user2 = create(:user)
       create(:follow, follower: user, followed: followed_user1)
       create(:follow, follower: user, followed: followed_user2)
-      
+
       expect(user.following).to include(followed_user1, followed_user2)
       expect(user.following.count).to eq(2)
     end
@@ -68,7 +68,7 @@ RSpec.describe User, type: :model do
       follower2 = create(:user)
       create(:follow, follower: follower1, followed: user)
       create(:follow, follower: follower2, followed: user)
-      
+
       expect(user.followers).to include(follower1, follower2)
       expect(user.followers.count).to eq(2)
     end
@@ -77,7 +77,7 @@ RSpec.describe User, type: :model do
       other_user = create(:user)
       follow1 = create(:follow, follower: user, followed: other_user)
       follow2 = create(:follow, follower: other_user, followed: user)
-      
+
       user.destroy
       expect(Follow.find_by(id: follow1.id)).to be_nil
       expect(Follow.find_by(id: follow2.id)).to be_nil
@@ -115,7 +115,7 @@ RSpec.describe User, type: :model do
     it 'prevents duplicate follows' do
       user.follow(other_user)
       user.follow(other_user) # Try to follow again
-      
+
       expect(user.following.count).to eq(1)
       expect(Follow.where(follower: user, followed: other_user).count).to eq(1)
     end
@@ -180,21 +180,21 @@ RSpec.describe User, type: :model do
       # Alice follows Bob and Charlie
       alice.follow(bob)
       alice.follow(charlie)
-      
+
       # Bob follows Charlie
       bob.follow(charlie)
-      
+
       # Charlie follows Alice
       charlie.follow(alice)
 
       # Test Alice's relationships
       expect(alice.following).to contain_exactly(bob, charlie)
       expect(alice.followers).to contain_exactly(charlie)
-      
+
       # Test Bob's relationships
       expect(bob.following).to contain_exactly(charlie)
       expect(bob.followers).to contain_exactly(alice)
-      
+
       # Test Charlie's relationships
       expect(charlie.following).to contain_exactly(alice)
       expect(charlie.followers).to contain_exactly(alice, bob)
@@ -203,14 +203,14 @@ RSpec.describe User, type: :model do
     it 'maintains relationship consistency after unfollowing' do
       alice.follow(bob)
       bob.follow(alice)
-      
+
       # Both follow each other
       expect(alice.following?(bob)).to be true
       expect(bob.following?(alice)).to be true
-      
+
       # Alice unfollows Bob
       alice.unfollow(bob)
-      
+
       # Only Bob still follows Alice
       expect(alice.following?(bob)).to be false
       expect(bob.following?(alice)).to be true
@@ -252,7 +252,7 @@ RSpec.describe User, type: :model do
 
     it 'handles following/unfollowing non-existent relationships gracefully' do
       other_user = create(:user)
-      
+
       # Try to unfollow someone not being followed
       expect { user.unfollow(other_user) }.not_to raise_error
       expect(user.following?(other_user)).to be false

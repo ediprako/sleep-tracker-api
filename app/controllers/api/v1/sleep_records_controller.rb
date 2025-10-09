@@ -2,7 +2,7 @@ class Api::V1::SleepRecordsController < Api::V1::BaseController
   before_action :authenticate_user!
 
   PAGE_SIZE = 10
-  
+
   def index
     limit = parse_limit_filter
     sleep_records = current_user.sleep_records.order(created_at: :desc)
@@ -10,7 +10,7 @@ class Api::V1::SleepRecordsController < Api::V1::BaseController
 
     render json: {
       status: "success",
-      data: @records.map { |record| record.as_json(only: [:id, :sleep_at, :wake_at, :duration_seconds]) },
+      data: @records.map { |record| record.as_json(only: [ :id, :sleep_at, :wake_at, :duration_seconds ]) },
       pagination: {
         page: @pagy.page,
         limit: @pagy.limit,

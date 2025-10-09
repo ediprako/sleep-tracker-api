@@ -17,7 +17,7 @@ RSpec.describe SleepRecord, type: :model do
 
   describe 'validations' do
     let(:user) { create(:user) }
-    
+
     it 'is valid with valid attributes' do
       sleep_record = build(:sleep_record, user: user)
       expect(sleep_record).to be_valid
@@ -77,7 +77,7 @@ RSpec.describe SleepRecord, type: :model do
 
   describe 'scopes and class methods (if any exist)' do
     let(:user) { create(:user) }
-    
+
     before do
       # Create some test data
       @active_record = create(:sleep_record, :active, user: user)
@@ -94,7 +94,7 @@ RSpec.describe SleepRecord, type: :model do
 
   describe 'instance methods (if any exist)' do
     let(:user) { create(:user) }
-    
+
     # Add instance method tests here when methods are implemented
     # Example:
     # describe '#duration_in_hours' do
@@ -109,10 +109,10 @@ RSpec.describe SleepRecord, type: :model do
     let(:user) { create(:user) }
 
     it 'handles very short sleep durations' do
-      sleep_record = create(:sleep_record, 
-        user: user, 
-        sleep_at: 1.minute.ago, 
-        wake_at: Time.current, 
+      sleep_record = create(:sleep_record,
+        user: user,
+        sleep_at: 1.minute.ago,
+        wake_at: Time.current,
         duration_seconds: 60
       )
       expect(sleep_record.duration_seconds).to eq(60)
@@ -120,10 +120,10 @@ RSpec.describe SleepRecord, type: :model do
 
     it 'handles very long sleep durations' do
       long_duration = 24.hours.to_i
-      sleep_record = create(:sleep_record, 
-        user: user, 
-        sleep_at: 24.hours.ago, 
-        wake_at: Time.current, 
+      sleep_record = create(:sleep_record,
+        user: user,
+        sleep_at: 24.hours.ago,
+        wake_at: Time.current,
         duration_seconds: long_duration
       )
       expect(sleep_record.duration_seconds).to eq(long_duration)

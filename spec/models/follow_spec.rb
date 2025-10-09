@@ -45,7 +45,7 @@ RSpec.describe Follow, type: :model do
       it 'validates uniqueness of follower_id scoped to followed_id' do
         create(:follow, follower: user1, followed: user2)
         duplicate_follow = build(:follow, follower: user1, followed: user2)
-        
+
         expect(duplicate_follow).not_to be_valid
         expect(duplicate_follow.errors[:follower_id]).to include('has already been taken')
       end
@@ -54,7 +54,7 @@ RSpec.describe Follow, type: :model do
         user3 = create(:user)
         create(:follow, follower: user1, followed: user2)
         another_follow = build(:follow, follower: user1, followed: user3)
-        
+
         expect(another_follow).to be_valid
       end
 
@@ -62,7 +62,7 @@ RSpec.describe Follow, type: :model do
         user3 = create(:user)
         create(:follow, follower: user1, followed: user2)
         another_follow = build(:follow, follower: user3, followed: user2)
-        
+
         expect(another_follow).to be_valid
       end
     end
@@ -70,7 +70,7 @@ RSpec.describe Follow, type: :model do
     describe 'self-follow validation' do
       it 'does not allow a user to follow themselves' do
         self_follow = build(:follow, follower: user1, followed: user1)
-        
+
         expect(self_follow).not_to be_valid
         expect(self_follow.errors[:followed_id]).to include('cannot follow yourself')
       end
@@ -80,7 +80,7 @@ RSpec.describe Follow, type: :model do
   describe 'database constraints' do
     it 'has the correct foreign key constraints' do
       follow = create(:follow, follower: user1, followed: user2)
-      
+
       expect(follow.follower_id).to eq(user1.id)
       expect(follow.followed_id).to eq(user2.id)
       expect(follow.follower).to eq(user1)
@@ -97,7 +97,7 @@ RSpec.describe Follow, type: :model do
 
     it 'updates the user associations correctly' do
       follow = create(:follow, follower: user1, followed: user2)
-      
+
       expect(user1.following).to include(user2)
       expect(user2.followers).to include(user1)
     end
@@ -114,7 +114,7 @@ RSpec.describe Follow, type: :model do
 
     it 'updates the user associations when destroyed' do
       follow.destroy
-      
+
       expect(user1.reload.following).not_to include(user2)
       expect(user2.reload.followers).not_to include(user1)
     end
